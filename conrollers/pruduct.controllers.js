@@ -14,10 +14,9 @@ const newProduct = async (req, res) => {
 try {
     // req.body would contain your example JSON:
     // {"name": "Sam", "email": "e@e.com", ...}
-    
     // Create a new product instance using the product model
     const newProduct = new Product({
-name: req.body.name,
+  name: req.body.name,
   price: req.body.price,
   deliveryUnit: req.body.deliveryUnit,
   pricePerUnit: req.body.pricePerUnit,
@@ -37,10 +36,10 @@ name: req.body.name,
     res.status(500).json({ message: error.message });
   }
 }
-// I am here
+
 const productById = async (req, res) => {
   const { id } = req.params;
-  const product = pricelist[id];
+  const product = await Product.findById(id);
   console.log(product);
   res.send(product);
 };
@@ -48,20 +47,19 @@ const productById = async (req, res) => {
 const updateProduct = async (req, res) => {
   const { id } = req.params;
   const newData = req.body;
-  const productToUpdate = pricelist[Number(id)];
-  const upDatedProduct = { ...productToUpdate, ...newData };
 
-  pricelist[Number(id)] = upDatedProduct;
+  await Product.updateOne({_id: id}, {$set: newData});
+  const product = await Product.findById(id);
 
-  console.log(pricelist);
-  res.send(upDatedProduct);
+  console.log(product);
+  res.send(product);
 };
 
 const deleteProduct = async (req, res) => {
   const { id } = req.params;
-  const productToDelete = pricelist[Number(id)];
-
-  res.send(productToDelete);
+  toDelete = await Product.findById(id);
+await Product.deleteOne({_id:id})
+  res.send(`${toDelete.name} was deleted`);
 };
 
 module.exports = {
