@@ -17,9 +17,6 @@ try {
     // Create a new product instance using the product model
     const newProduct = new Product({
   name: req.body.name,
-  price: req.body.price,
-  deliveryUnit: req.body.deliveryUnit,
-  pricePerUnit: req.body.pricePerUnit,
   pricePerKg: req.body.pricePerKg,
   supplierId: req.body.supplierId,
   categoryId: req.body.categoryId,
