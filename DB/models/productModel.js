@@ -6,18 +6,6 @@ name: {
     required: true,
     trim: true,
   },
-  price: {
-    type: Number,
-    required: true
-  },
-  deliveryUnit: {
-    type: String,
-    required: true,
-  },
-  pricePerUnit: {
-    type: Number,
-    required: true
-  },
   pricePerKg: {
     type: Number,
     required: true

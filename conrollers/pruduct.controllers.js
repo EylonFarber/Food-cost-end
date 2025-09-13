@@ -57,9 +57,8 @@ const updateProduct = async (req, res) => {
 
 const deleteProduct = async (req, res) => {
   const { id } = req.params;
-  toDelete = await Product.findById(id);
 await Product.deleteOne({_id:id})
-  res.send(`${toDelete.name} was deleted`);
+  res.send(`item was deleted`);
 };
 
 module.exports = {
