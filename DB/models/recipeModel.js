@@ -1,7 +1,6 @@
 const mongoose = require("mongoose");
-const Product = require("./productModel");
 
-const recipSchema = new mongoose.Schema({
+const recipeSchema = new mongoose.Schema({
   name: {
     type: String,
     required: true,
@@ -13,10 +12,12 @@ const recipSchema = new mongoose.Schema({
   },
   ingredients: [
     {
-      productId: { type: mongoose.Schema.Types.ObjectId, ref: Product },
+      productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
       productAmountKg: { type: Number, required: true },
     }
   ],
+  yeildKg: {type:Number, required: true}
+
 });
 
 // another option
@@ -30,6 +31,6 @@ const recipSchema = new mongoose.Schema({
 
 // [{lemonjuice,1},{sugar,1}]
 
-const Recipe = mongoose.model("Recipe", recipSchema);
+const Recipe = mongoose.model("Recipe", recipeSchema);
 
 module.exports = Recipe;

@@ -1,19 +1,31 @@
-const Recipe = require("../DB/models/recipeModel")
+const Product = require("../DB/models/productModel");
+const Recipe = require("../DB/models/recipeModel");
 
 const getALLRecipes = async (req, res) => {
-try{
-  const allRecipes = await Recipe.find()
-  res.send(allRecipes)
-}catch(err)
-{res.send('error')}
-}
-  
+  try {
+    const allRecipes = await Recipe.find();
+    res.send(allRecipes);
+  } catch (err) {
+    res.send("error");
+  }
+};
+
 const newRecipe = async (req, res) => {
-try {
+  try {
+    let sum = 0;
+    const ingredientList = req.body.ingredients;
+    const pricePerIng = await Promise.all(
+      ingredientList.map(async (i) => {
+        const a = await Product.findById(i.productId);
+        sum += a.pricePerKg * i.productAmountKg;
+      })
+    );
+
     const newRecipe = new Recipe({
-  name: req.body.name,
-  pricePerKg: 123456,
-  ingredients: req.body.ingredients,
+      name: req.body.name,
+      pricePerKg: sum / req.body.yeildKg,
+      ingredients: req.body.ingredients,
+      yeildKg: req.body.yeildKg,
     });
 
     // Save the new product to the database
@@ -21,41 +33,40 @@ try {
 
     // Send a success response
     res.status(201).json(savedRecipe);
-
   } catch (error) {
     // If something goes wrong, send an error response
     res.status(500).json({ message: error.message });
   }
-}
+};
 
-// const productById = async (req, res) => {
-//   const { id } = req.params;
-//   const product = await Product.findById(id);
-//   console.log(product);
-//   res.send(product);
-// };
+const recipeById = async (req, res) => {
+  const { id } = req.params;
+  const recipe = await Recipe.findById(id).populate("ingredients.productId");
+  console.log(recipe);
+  res.send(recipe);
+};
 
-// const updateProduct = async (req, res) => {
-//   const { id } = req.params;
-//   const newData = req.body;
+const updateRecipe = async (req, res) => {
+  const { id } = req.params;
+  const newData = req.body;
 
-//   await Product.updateOne({_id: id}, {$set: newData});
-//   const product = await Product.findById(id);
+  await Recipe.updateOne({ _id: id }, { $set: newData });
+  const recipe = await Recipe.findById(id);
 
-//   console.log(product);
-//   res.send(product);
-// };
+  console.log(recipe);
+  res.send(recipe);
+};
 
-// const deleteProduct = async (req, res) => {
-//   const { id } = req.params;
-// await Product.deleteOne({_id:id})
-//   res.send(`item was deleted`);
-// };
+const deleteRecipe = async (req, res) => {
+  const { id } = req.params;
+  await Recipe.deleteOne({ _id: id });
+  res.send(`item was deleted`);
+};
 
 module.exports = {
   getALLRecipes,
-  // recipeById,
+  recipeById,
   newRecipe,
-  // updateRecipe,
-  // deleteRecipe,
+  updateRecipe,
+  deleteRecipe,
 };
